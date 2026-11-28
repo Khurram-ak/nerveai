@@ -26,7 +26,7 @@ app.use('/api', (_req, res) => res.status(404).json({ ok: false, message: 'Not f
 // In production, serve the built React app from the same origin
 if (isProd) {
   app.use(express.static(clientDist, { maxAge: '7d', index: false }));
-  app.get('*', (_req, res) => res.sendFile(path.join(clientDist, 'index.html')));
+  app.get('/{*splat}', (_req, res) => res.sendFile(path.join(clientDist, 'index.html')));
 }
 
 const uri = process.env.MONGODB_URI;
