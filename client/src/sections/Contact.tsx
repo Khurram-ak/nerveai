@@ -1,9 +1,9 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { AlertCircle, CheckCircle2, Link2, Loader2, Mail, MapPin } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Link2, Loader2, Mail, MapPin, Phone } from 'lucide-react';
 import Reveal from '../components/Reveal';
 import { INDUSTRIES, validate, type EnquiryForm, type FieldErrors } from '../lib/validation';
-import { SITE } from '../lib/site';
+import { SITE, telHref } from '../lib/site';
 
 const EMPTY: EnquiryForm = { fullName: '', businessName: '', email: '', phone: '', industry: '', automationGoal: '', additionalInfo: '', website: '' };
 type Status = 'idle' | 'submitting' | 'success' | 'error';
@@ -77,7 +77,10 @@ export default function Contact() {
           <div className="mt-12 space-y-3 border-t border-white/[0.07] pt-8 text-sm">
             <a href={`mailto:${SITE.email}`} className="flex items-center gap-3 text-slate-300 hover:text-white"><Mail size={16} className="text-slate-500" aria-hidden />{SITE.email}</a>
             <a href={SITE.linkedin} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 text-slate-300 hover:text-white"><Link2 size={16} className="text-slate-500" aria-hidden />NerveAI on LinkedIn</a>
-            <p className="flex items-center gap-3 text-slate-300"><MapPin size={16} className="text-slate-500" aria-hidden />{SITE.location}</p>
+            {SITE.phones.map((p) => (
+              <a key={p} href={telHref(p)} className="flex items-center gap-3 text-slate-300 hover:text-white"><Phone size={16} className="text-slate-500" aria-hidden />{p}</a>
+            ))}
+            <p className="flex items-center gap-3 text-slate-300"><MapPin size={16} className="text-slate-500" aria-hidden />{SITE.address}</p>
           </div>
         </Reveal>
 

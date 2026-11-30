@@ -3,6 +3,7 @@ import rateLimit from 'express-rate-limit';
 import mongoose from 'mongoose';
 import { Enquiry } from '../models/Enquiry.js';
 import { validateEnquiry } from '../validate.js';
+import { mailerConfigured, sendEnquiryEmail } from '../mailer.js';
 
 const router = Router();
 
@@ -21,17 +22,34 @@ router.post('/', limiter, async (req, res) => {
   const { data, errors, valid } = validateEnquiry(req.body);
   if (!valid) return res.status(422).json({ ok: false, message: 'Please correct the highlighted fields.', errors });
 
-  if (mongoose.connection.readyState !== 1) {
+  const dbReady = mongoose.connection.readyState === 1;
+  if (!dbReady && !mailerConfigured) {
     return res.status(503).json({ ok: false, message: 'Our enquiry service is temporarily unavailable. Please email us directly.' });
   }
 
-  try {
-    const enquiry = await Enquiry.create({ ...data, meta: { ip: req.ip, userAgent: req.get('user-agent') } });
-    return res.status(201).json({ ok: true, id: enquiry._id });
-  } catch (err) {
-    console.error('[contact] failed to save enquiry', err);
+  let saved = false;
+  let emailed = false;
+  if (dbReady) {
+    try {
+      await Enquiry.create({ ...data, meta: { ip: req.ip, userAgent: req.get('user-agent') } });
+      saved = true;
+    } catch (err) {
+      console.error('[contact] failed to save enquiry', err);
+    }
+  }
+  if (mailerConfigured) {
+    try {
+      await sendEnquiryEmail(data);
+      emailed = true;
+    } catch (err) {
+      console.error('[contact] failed to send enquiry email', err.message);
+    }
+  }
+
+  if (!saved && !emailed) {
     return res.status(500).json({ ok: false, message: 'Something went wrong on our side. Please try again.' });
   }
+  return res.status(201).json({ ok: true });
 });
 
 export default router;
