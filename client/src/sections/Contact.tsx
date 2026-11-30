@@ -1,6 +1,6 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { AlertCircle, CheckCircle2, Link2, Loader2, Mail, MapPin, Phone } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Link2, Loader2, Mail, Phone } from 'lucide-react';
 import Reveal from '../components/Reveal';
 import { INDUSTRIES, validate, type EnquiryForm, type FieldErrors } from '../lib/validation';
 import { SITE, telHref } from '../lib/site';
@@ -80,7 +80,6 @@ export default function Contact() {
             {SITE.phones.map((p) => (
               <a key={p} href={telHref(p)} className="flex items-center gap-3 text-slate-300 hover:text-white"><Phone size={16} className="text-slate-500" aria-hidden />{p}</a>
             ))}
-            <p className="flex items-center gap-3 text-slate-300"><MapPin size={16} className="text-slate-500" aria-hidden />{SITE.address}</p>
           </div>
         </Reveal>
 

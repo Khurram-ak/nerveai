@@ -21,7 +21,7 @@ export default function Footer() {
       </div>
       <div className="container-site mt-10 flex flex-col gap-2 border-t border-white/[0.06] pt-6 text-xs text-slate-600 sm:flex-row sm:justify-between">
         <p>© {new Date().getFullYear()} NerveAI Ltd. All rights reserved.</p>
-        <p>Registered in England &amp; Wales · {SITE.address}</p>
+        <p>Registered in England &amp; Wales · {SITE.location}</p>
       </div>
     </footer>
   );

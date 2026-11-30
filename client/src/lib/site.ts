@@ -1,7 +1,6 @@
 export const SITE = {
   email: 'hello@nerveai.co.uk',
-  phones: ['07861 402051', '07391 875536'],
-  address: '132 Chapel Lane, Hale Barns, WA11 0SS',
+  phones: ['07861 402051'],
   linkedin: 'https://www.linkedin.com/company/nerveai',
   location: 'United Kingdom',
 };
