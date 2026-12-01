@@ -5,6 +5,7 @@ import mongoose from 'mongoose';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import contactRouter from './routes/contact.js';
+import { approvalRouter, startApprovalDemo } from './approval-demo.js';
 
 const PORT = Number(process.env.PORT) || 5050;
 const isProd = process.env.NODE_ENV === 'production';
@@ -21,6 +22,7 @@ app.get('/api/health', (_req, res) =>
   res.json({ ok: true, db: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected' }),
 );
 app.use('/api/contact', contactRouter);
+app.use('/api/enquiry-approval', approvalRouter);
 app.use('/api', (_req, res) => res.status(404).json({ ok: false, message: 'Not found' }));
 
 // In production, serve the built React app from the same origin
@@ -33,7 +35,10 @@ const uri = process.env.MONGODB_URI;
 if (uri) {
   mongoose
     .connect(uri, { serverSelectionTimeoutMS: 5000 })
-    .then(() => console.log('[db] MongoDB connected'))
+    .then(() => {
+      console.log('[db] MongoDB connected');
+      startApprovalDemo().catch((err) => console.error('[approval] worker not started:', err.message));
+    })
     .catch((err) => console.error('[db] MongoDB connection failed:', err.message));
 } else {
   console.warn('[db] MONGODB_URI not set — contact submissions will return 503');
