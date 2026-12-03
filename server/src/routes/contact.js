@@ -4,6 +4,7 @@ import mongoose from 'mongoose';
 import { Enquiry } from '../models/Enquiry.js';
 import { validateEnquiry } from '../validate.js';
 import { mailerConfigured, sendEnquiryEmail } from '../mailer.js';
+import { telegramConfigured, sendTelegramAlert } from '../telegram.js';
 
 const router = Router();
 
@@ -43,6 +44,14 @@ router.post('/', limiter, async (req, res) => {
       emailed = true;
     } catch (err) {
       console.error('[contact] failed to send enquiry email', err.message);
+    }
+  }
+  // Telegram is an extra notification; it never decides whether the submission succeeded.
+  if (telegramConfigured() && (saved || emailed)) {
+    try {
+      await sendTelegramAlert(data);
+    } catch (err) {
+      console.error('[contact] failed to send Telegram alert', String(err.message).replace(/bot\d+:[\w-]+/g, 'bot<token>'));
     }
   }
 
