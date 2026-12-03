@@ -5,7 +5,7 @@ import mongoose from 'mongoose';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import contactRouter from './routes/contact.js';
-import { approvalRouter, startApprovalDemo } from './approval-demo.js';
+import { telegramWebhookRouter, startApprovalDemo } from './approval-demo.js';
 
 const PORT = Number(process.env.PORT) || 5050;
 const isProd = process.env.NODE_ENV === 'production';
@@ -22,7 +22,7 @@ app.get('/api/health', (_req, res) =>
   res.json({ ok: true, db: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected' }),
 );
 app.use('/api/contact', contactRouter);
-app.use('/api/enquiry-approval', approvalRouter);
+app.use('/api/telegram/webhook', telegramWebhookRouter);
 app.use('/api', (_req, res) => res.status(404).json({ ok: false, message: 'Not found' }));
 
 // In production, serve the built React app from the same origin
